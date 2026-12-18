@@ -11,7 +11,10 @@ export default function pdf(c) {
       .setFont('helvetica', bold ? 'bold' : 'normal')
       .setFontSize(size)
       .setTextColor(color)
-    const lines = doc.splitTextToSize(String(text).replaceAll('→', '-').replaceAll('–', '-'), 174)
+    const lines = doc.splitTextToSize(
+      String(text).replaceAll('→', '-').replaceAll('–', '-'),
+      174,
+    )
     if (y + lines.length * size * 0.43 > 280) {
       doc.addPage()
       y = 22
@@ -46,6 +49,20 @@ export default function pdf(c) {
   r.drills.forEach((d) => line(d.replace('|', '   -   '), 10))
   heading('Metriche')
   ;[...r.metrics, ...manualMetrics(c)].forEach(([a, b]) => line(a + '     ' + b, 10))
+  if (c.segment?.b != null) {
+    const { a, b } = c.segment
+    heading('Intervallo A-B')
+    line(
+      stamp(a) +
+        ' - ' +
+        stamp(b) +
+        '     ' +
+        Math.round((b - a) * 1000) +
+        ' ms · ' +
+        Math.round((b - a) * c.data.fps) +
+        ' frame',
+    )
+  }
   if (c.extras?.length) {
     heading('Marker')
     c.extras.forEach((m) => line(stamp(m.t) + '    ' + m.name))

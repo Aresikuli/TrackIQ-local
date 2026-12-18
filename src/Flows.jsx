@@ -59,7 +59,9 @@ export function Upload({ done, close, available, reuse, previous }) {
     [event, sport] = useState(initial?.event || '100 m'),
     [level, change] = useState(initial?.level || 'Agonista')
   const [file, select] = useState(() =>
-      previous ? new File([previous.blob], previous.filename, { type: previous.blob.type }) : null,
+      previous
+        ? new File([previous.blob], previous.filename, { type: previous.blob.type })
+        : null,
     ),
     [busy, wait] = useState(false),
     [error, warn] = useState(''),
@@ -121,6 +123,7 @@ export function Upload({ done, close, available, reuse, previous }) {
       drawings: source.drawings,
       reference: source.reference,
       extras: source.extras,
+      segment: source.segment,
     })
   }
   function choose(f) {
@@ -188,7 +191,8 @@ export function Upload({ done, close, available, reuse, previous }) {
         at: report.fixes[0]?.[0] ?? report.times[0],
       })
     } catch (e) {
-      if (e.name !== 'AbortError') warn('Analisi interrotta. Verifica la connessione e riprova.')
+      if (e.name !== 'AbortError')
+        warn('Analisi interrotta. Verifica che il server locale sia attivo e riprova.')
     } finally {
       wait(false)
     }
@@ -273,7 +277,11 @@ export function Upload({ done, close, available, reuse, previous }) {
               </label>
               {previous && <small>Modificare i punti avvia una nuova analisi locale.</small>}
               {file && hash && (
-                <Target key={hash} {...{ file, anchors, duration, setDuration }} update={track} />
+                <Target
+                  key={hash}
+                  {...{ file, anchors, duration, setDuration }}
+                  update={track}
+                />
               )}
               <Privacy />
               {file && !local && (
@@ -309,39 +317,69 @@ export function Upload({ done, close, available, reuse, previous }) {
   )
 }
 export function HistoryView({ items, open, remove, create }) {
+  const [query, search] = useState('')
+  const visible = items.filter((c) =>
+    [c.event, c.level, c.filename, ...(c.extras || []).map((m) => m.name)]
+      .join(' ')
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  )
   return items.length ? (
-    <div className="history">
-      {items.map((c) => (
-        <article key={c.key} className="panel">
-          <button onClick={() => open(c)}>
-            <div className="thumb">
-              {c.cover ? <img src={c.cover} /> : <video muted playsInline src={c.url + '#t=0.1'} />}
-              <Play />
-            </div>
-            <div>
-              <h3>
-                {c.event} · {c.level}
-              </h3>
-              <p>
-                {new Date(c.saved).toLocaleString('it-IT', {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
-                {c.demo ? ' · Demo' : ''}
-              </p>
-              <small>{c.filename}</small>
-            </div>
-            <b>
-              {overall(c.report) ?? '–'}
-              <small> / 100</small>
-            </b>
-          </button>
-          <IconButton title="Elimina analisi" onClick={() => remove(c)}>
-            <Trash2 />
-          </IconButton>
-        </article>
-      ))}
-    </div>
+    <>
+      <div className="historySearch">
+        <input
+          type="search"
+          aria-label="Cerca nello storico"
+          placeholder="Disciplina, livello, file o marker"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        <span role="status">
+          {visible.length} di {items.length}
+        </span>
+      </div>
+      {!visible.length && (
+        <p>
+          Nessun risultato. <button onClick={() => search('')}>Mostra tutte le analisi</button>
+        </p>
+      )}
+      <div className="history">
+        {visible.map((c) => (
+          <article key={c.key} className="panel">
+            <button onClick={() => open(c)}>
+              <div className="thumb">
+                {c.cover ? (
+                  <img src={c.cover} />
+                ) : (
+                  <video muted playsInline src={c.url + '#t=0.1'} />
+                )}
+                <Play />
+              </div>
+              <div>
+                <h3>
+                  {c.event} · {c.level}
+                </h3>
+                <p>
+                  {new Date(c.saved).toLocaleString('it-IT', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                  {c.demo ? ' · Demo' : ''}
+                </p>
+                <small>{c.filename}</small>
+              </div>
+              <b>
+                {overall(c.report) ?? '–'}
+                <small> / 100</small>
+              </b>
+            </button>
+            <IconButton title="Elimina analisi" onClick={() => remove(c)}>
+              <Trash2 />
+            </IconButton>
+          </article>
+        ))}
+      </div>
+    </>
   ) : (
     <div className="empty panel">
       <History />
@@ -360,10 +398,11 @@ export function Compare({ items }) {
     [t, setT] = useState(0),
     [running, run] = useState(false),
     [rate, speed] = useState(1),
+    [phase, selectPhase] = useState(1),
     [sync, align] = useState(false)
   const videos = useRef([]),
     clips = pair.map((id) => all[id] || all[0])
-  const offsets = clips.map((c) => (sync ? c.report.times[1] : 0))
+  const offsets = clips.map((c) => (sync ? c.report.times[phase] : 0))
   const limit = Math.min(...clips.map((c, i) => c.data.duration - offsets[i]))
   const pause = () => {
     videos.current.forEach((v) => v?.pause())
@@ -379,7 +418,7 @@ export function Compare({ items }) {
   useEffect(() => {
     pause()
     seek(0)
-  }, [pair, sync])
+  }, [pair, sync, phase])
   useEffect(() => {
     if (!running) return
     let id
@@ -412,9 +451,10 @@ export function Compare({ items }) {
       v.play().catch(pause)
     })
   }
-  const diff = clips.every((c) => overall(c.report) != null)
-    ? overall(clips[1].report) - overall(clips[0].report)
-    : null
+  const diff =
+    clips[0].event === clips[1].event && clips.every((c) => overall(c.report) != null)
+      ? overall(clips[1].report) - overall(clips[0].report)
+      : null
   return (
     <section className="compare panel">
       <div className="pair">
@@ -505,9 +545,26 @@ export function Compare({ items }) {
           ))}
         </select>
         <label>
-          <input type="checkbox" checked={sync} onChange={(e) => align(e.target.checked)} /> Allinea
-          seconda fase
+          <input type="checkbox" checked={sync} onChange={(e) => align(e.target.checked)} />{' '}
+          Allinea
         </label>
+        <select
+          aria-label="Fase di allineamento"
+          value={phase}
+          onChange={(e) => {
+            selectPhase(+e.target.value)
+            align(true)
+          }}
+        >
+          {clips[0].report.times.map((_, i) => {
+            const names = clips.map((c) => (c.report.phases || profile(c.event).phases)[i])
+            return (
+              <option key={i} value={i}>
+                {i + 1} · {[...new Set(names)].join(' / ')}
+              </option>
+            )
+          })}
+        </select>
       </div>
       <p>
         {diff != null && 'Differenza punteggio · ' + (diff > 0 ? '+' : '') + diff + ' punti. '}

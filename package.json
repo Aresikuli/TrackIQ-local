@@ -4,7 +4,7 @@
   "description": "TrackIQ Local - Analisi video e audio offline per atletica leggera",
   "main": "server.js",
   "scripts": {
-    "test": "node test.mjs && node coach.test.mjs",
+    "test": "node test.mjs && node coach.test.mjs && node review.test.mjs",
     "build": "vite build",
     "start": "node server.js",
     "screens": "node screens.mjs",

@@ -26,13 +26,19 @@ Con l’app avviata, `npm test` controlla player, caricamenti, tracciamento, 3D,
 5. In **Video** traccia una linea tra due punti di un arto oppure un angolo vicino ai punti di ginocchio, anca o gomito. Se l’app trova una corrispondenza, controlla il lato proposto e premi **Applica al 3D**. Con più disegni compatibili usa il selettore. **Scollega dal 3D** rimuove un’associazione. I ritocchi agiscono sull’avatar, sul fantasma e sugli angoli 3D del Coach. Le metriche automatiche e i punteggi usano i punti originali.
 6. In **Report → Metriche** consulta il costo di elaborazione oppure cambia disciplina o livello usando le misure già estratte. Per le demo il simulatore permette di valutare i due percorsi, con e senza conversione.
 
+## Ripetere e misurare un gesto
+
+Sulla forma d’onda vai al primo fotogramma del gesto e premi **A · Inizio**. Avanza con le frecce fino al fotogramma finale e premi **B · Fine**. Con **Loop** la riproduzione torna ad A ogni volta che raggiunge B. Le pause del Coach e il loop si escludono a vicenda. Per uscire dal loop puoi anche spostarti fuori dall’intervallo. Quando la forma d’onda ha il focus, Inizio e Fine portano al primo e all’ultimo fotogramma.
+
+**Salva** conserva l’intervallo nello storico. Il PDF riporta la durata e il numero di fotogrammi trascorsi fra A e B. La precisione dipende dagli FPS stimati e dalla selezione manuale, soprattutto nei filmati a frequenza variabile. Per esempio, a 25 FPS ogni passo fra fotogrammi vale 40 ms.
+
 ## Utilizzo
 
 - Per la prima prova, seleziona un suggerimento o una fase e osserva il fotogramma. Le frecce sinistra e destra avanzano di un frame. Lo zoom cicla fra 1×, 1,5×, 2× e 3×. Trascina il fotogramma ingrandito per spostarlo.
 - La barra strumenti permette di disegnare linee, angoli con vertice nel secondo punto, verticali e traiettorie di cinque punti. I riferimenti sono fissi sul video. La posa segue l’atleta. Usa la freccia curva per annullare.
 - La bandierina aggiunge marker temporali. Per le analisi locali puoi anche riallineare l’inizio delle fasi al fotogramma corrente, in ordine cronologico. I punteggi vengono ricalcolati. Se i marker sono molto vicini compaiono i numeri delle fasi, nello stesso ordine del report.
 - In Metriche, apri Misure manuali per il riferimento in metri. La prima linea definisce la scala delle successive. Usa una camera fissa perpendicolare al piano del gesto. Il metodo non corregge prospettiva o distorsione ottica.
-- Salva conserva la clip riproducibile, le annotazioni e il report nel browser. In Confronto puoi agganciare i video all’inizio della seconda fase. La riproduzione si ferma alla fine della clip più breve.
+- Salva conserva la clip riproducibile, le annotazioni e il report nel browser. In **Storico** puoi cercare per disciplina, livello, nome del file o marker. In **Confronto** puoi allineare i video a una fase a scelta. La differenza di punteggio appare solo per la stessa disciplina. La riproduzione si ferma alla fine della clip più breve.
 - In **Nuova analisi** seleziona il video e attendi l’anteprima. Tocca il busto e regola il riquadro per coprire la figura. Per riprese con pubblico, cambi di direzione o incroci usa il cursore temporale e indica la stessa persona prima e dopo il passaggio. Puoi registrare fino a 20 punti. In assenza di selezione l’app sceglie la traiettoria più attiva.
 - Il rilevatore cerca più persone a intervalli di circa 135 ms. Associa le pose in base a spostamento, dimensione del busto e colore locale. Un secondo passaggio segue un ritaglio mobile. La percentuale nel report indica la quota di campioni con posa, non la probabilità di aver trovato la persona giusta. Se la selezione è errata puoi correggerla dal report. Una selezione diversa avvia una nuova elaborazione locale.
 

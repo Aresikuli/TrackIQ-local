@@ -1,4 +1,5 @@
 import {
+  Repeat,
   Box,
   Video,
   Ghost,
@@ -172,7 +173,7 @@ function paint(canvas, pose, drawings, guide, aspect) {
     p.forEach((a) => dot(a, gold))
   }
 }
-function Wave({ data, time, times, phases, seek, extras }) {
+function Wave({ data, time, times, phases, seek, extras, segment }) {
   const ref = useRef()
   const width = useSize(ref)
   const { duration, wave, peaks } = data
@@ -211,6 +212,13 @@ function Wave({ data, time, times, phases, seek, extras }) {
         aria-valuenow={time}
         aria-valuemin={0}
         aria-valuemax={duration}
+        aria-valuetext={stamp(time)}
+        onKeyDown={(e) => {
+          if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault()
+            seek(e.key === 'Home' ? 0 : duration)
+          }
+        }}
         tabIndex={0}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -232,6 +240,12 @@ function Wave({ data, time, times, phases, seek, extras }) {
           </>
         ) : (
           <small>Traccia audio assente</small>
+        )}
+        {segment && (
+          <div
+            className="selectionBand"
+            style={{ left: x(segment.a), width: x((segment.b ?? segment.a) - segment.a) }}
+          />
         )}
         <div className="cursor" style={{ left: x(time) }} />
       </div>
@@ -297,6 +311,8 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
     stage = useRef()
   const [mode, view] = useState('video'),
     [alpha, setAlpha] = useState(0.56)
+  const { segment } = clip
+  const [repeat, setRepeat] = useState(false)
   const [guided, guideOn] = useState(coaching)
   const marks = useMemo(() => checkpoints(clip), [report, clip.extras])
   const checkpointStop = useRef(null)
@@ -359,10 +375,12 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
     if (id === 'model' || mode === 'model') setZoom(1)
     if (id !== 'video' && !coaching) {
       coach(true)
+      setRepeat(false)
       guideOn(true)
     }
   }
   function startGuide() {
+    setRepeat(false)
     if (mode === 'video') setMode('ghost')
     guideOn(true)
     seek(marks[0].t)
@@ -373,6 +391,7 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
       coach(false)
     } else {
       video.current.pause()
+      setRepeat(false)
       guideOn(true)
       coach(true)
     }
@@ -388,22 +407,41 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
     checkpointStop.current = null
     v.pause()
     const dest = frameTime(t, data)
+    if (repeat && (dest < segment.a || dest >= segment.b)) setRepeat(false)
     next.current = dest
     setTime(dest)
     v.currentTime = dest + 0.001
     points([])
   }
+  function boundary(end) {
+    video.current.pause()
+    setRepeat(false)
+    const t = frameTime(time, data)
+    update({
+      segment: end ? { ...segment, b: t } : { a: t, b: segment?.b > t ? segment.b : undefined },
+    })
+  }
+  function toggleRepeat() {
+    video.current.pause()
+    if (!repeat) {
+      guideOn(false)
+      seek(segment.a)
+      video.current.play().catch(() => notify('Riproduzione non disponibile'))
+    }
+    setRepeat(!repeat)
+  }
   function toggle() {
     const v = video.current
     if (v.paused) {
-      if (time >= duration - 1 / fps) seek(0)
+      if (repeat && (time < segment.a || time >= segment.b)) seek(segment.a)
+      else if (!repeat && time >= frameTime(duration, data)) seek(0)
       checkpointStop.current = guided
         ? (marks.find((m) => m.t > next.current + 0.001)?.t ?? null)
         : null
       v.play().catch(() => {})
     } else v.pause()
   }
-  const step = (n) => seek(Math.min(next.current, duration - 1 / fps) + n / fps)
+  const step = (n) => seek(frameTime(next.current, data) + n / fps)
   useLayoutEffect(() => {
     control.current = {
       seek,
@@ -430,13 +468,21 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
     let id
     const v = video.current
     function stop(t) {
+      if (repeat && t >= segment.b) {
+        if (!v.seeking) {
+          v.currentTime = segment.a + 0.001
+          next.current = segment.a
+          setTime(segment.a)
+        }
+        return false
+      }
       const target = checkpointStop.current
       if (target == null || t + 0.0002 < target) return false
       seek(target)
       return true
     }
     const timer =
-      checkpointStop.current == null
+      !repeat && checkpointStop.current == null
         ? null
         : setInterval(() => {
             if (!v.paused) stop(v.currentTime)
@@ -458,7 +504,7 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
       clearInterval(timer)
       v.cancelVideoFrameCallback ? v.cancelVideoFrameCallback(id) : cancelAnimationFrame(id)
     }
-  }, [playing])
+  }, [playing, repeat, segment])
   useEffect(() => {
     function key(e) {
       if (document.querySelector('dialog[open]') || e.target.matches('input,select,textarea'))
@@ -590,6 +636,11 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
               }}
               onPause={() => play(false)}
               onEnded={() => {
+                if (repeat) {
+                  seek(segment.a)
+                  video.current.play().catch(() => setRepeat(false))
+                  return
+                }
                 if (checkpointStop.current != null) {
                   seek(checkpointStop.current)
                   return
@@ -635,7 +686,8 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
               active={pose}
               onClick={() => {
                 showPose(!pose)
-                if (!pose && !currentPose?.length) notify('Posa non rilevata in questo fotogramma')
+                if (!pose && !currentPose?.length)
+                  notify('Posa non rilevata in questo fotogramma')
               }}
             >
               <PersonStanding />
@@ -654,7 +706,9 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
               title="Annulla disegno"
               disabled={!drawings.length && !pts.length}
               onClick={() =>
-                pts.length ? points(pts.slice(0, -1)) : update({ drawings: drawings.slice(0, -1) })
+                pts.length
+                  ? points(pts.slice(0, -1))
+                  : update({ drawings: drawings.slice(0, -1) })
               }
             >
               <Undo2 />
@@ -702,7 +756,11 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
             className="bindLine"
             onClick={() => {
               const { drawing, i, match } = binding
-              const changed = { ...drawing, t: match.t, binding: drawing.binding ? null : match }
+              const changed = {
+                ...drawing,
+                t: match.t,
+                binding: drawing.binding ? null : match,
+              }
               pick(changed)
               update({ drawings: drawings.with(i, changed) })
               seek(match.t)
@@ -714,8 +772,8 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
             }}
           >
             {binding.drawing.binding ? <Unlink size={15} /> : <Link2 size={15} />}
-            {binding.drawing.binding ? 'Scollega dal 3D' : 'Applica al 3D'} · {binding.match.name} ·{' '}
-            {stamp(binding.match.t)}
+            {binding.drawing.binding ? 'Scollega dal 3D' : 'Applica al 3D'} ·{' '}
+            {binding.match.name} · {stamp(binding.match.t)}
           </button>
         </div>
       )}
@@ -726,6 +784,7 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
               aria-pressed={guided}
               onClick={() => {
                 video.current.pause()
+                setRepeat(false)
                 guideOn(!guided)
                 checkpointStop.current = null
               }}
@@ -800,7 +859,11 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
           <IconButton title="Fotogramma precedente" onClick={() => step(-1)}>
             <StepBack fill="currentColor" />
           </IconButton>
-          <button className="play" aria-label={playing ? 'Pausa' : 'Riproduci'} onClick={toggle}>
+          <button
+            className="play"
+            aria-label={playing ? 'Pausa' : 'Riproduci'}
+            onClick={toggle}
+          >
             {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
           </button>
           <IconButton title="Fotogramma successivo" onClick={() => step(1)}>
@@ -927,7 +990,39 @@ export function Player({ clip, update, control, notify, coaching, coach, setMark
           </IconButton>
         </div>
       </div>
-      <Wave {...{ data, time, times: report.times, phases, seek, extras }} />
+      <Wave {...{ data, time, times: report.times, phases, seek, extras, segment }} />
+      <div className="segmentBar">
+        <button title="Imposta inizio al fotogramma corrente" onClick={() => boundary(false)}>
+          A · {segment ? stamp(segment.a) : 'Inizio'}
+        </button>
+        <button
+          title="Imposta fine al fotogramma corrente"
+          disabled={!segment || frameTime(time, data) <= segment.a}
+          onClick={() => boundary(true)}
+        >
+          B · {segment?.b != null ? stamp(segment.b) : 'Fine'}
+        </button>
+        <button aria-pressed={repeat} disabled={segment?.b == null} onClick={toggleRepeat}>
+          <Repeat size={15} /> Loop
+        </button>
+        {segment && (
+          <IconButton
+            title="Cancella intervallo"
+            onClick={() => {
+              setRepeat(false)
+              update({ segment: null })
+            }}
+          >
+            <X size={15} />
+          </IconButton>
+        )}
+        {segment?.b != null && (
+          <span>
+            {Math.round((segment.b - segment.a) * 1000)} ms ·{' '}
+            {Math.round((segment.b - segment.a) * fps)} frame
+          </span>
+        )}
+      </div>
     </div>
   )
 }

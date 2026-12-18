@@ -2154,3 +2154,72 @@ input[type='range'] {
 .metrics > div {
   overflow-wrap: anywhere;
 }
+.segmentBar,
+.historySearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
+.segmentBar button,
+.historySearch input {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: white;
+  padding: 7px 9px;
+  min-height: 34px;
+  gap: 4px;
+}
+.segmentBar button[aria-pressed='true'],
+.segmentBar button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.segmentBar span,
+.historySearch span {
+  margin-left: auto;
+}
+.selectionBand {
+  position: absolute;
+  inset-block: 0;
+  pointer-events: none;
+  background: #ff692b26;
+  border-inline: 1px solid var(--accent);
+}
+.historySearch {
+  padding: 0 0 16px;
+  border: none;
+  gap: 12px;
+}
+.historySearch input {
+  flex: 1;
+  min-width: 0;
+  max-width: 480px;
+  padding: 12px;
+  font-size: 16px;
+}
+.sync {
+  flex-wrap: wrap;
+}
+.sync select {
+  max-width: 100%;
+}
+@media (max-width: 500px) {
+  .segmentBar {
+    padding: 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .segmentBar button {
+    padding: 6px;
+  }
+  .segmentBar .icon {
+    width: 28px;
+  }
+}
