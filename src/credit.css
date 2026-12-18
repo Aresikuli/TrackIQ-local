@@ -1,0 +1,235 @@
+.credits .balance,
+.quote,
+.promoBox h3,
+.targetBox h3,
+.rangeRow,
+.marks,
+.marks span,
+.credits form,
+.privacy summary,
+.rights {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.credits .balance,
+.quote {
+  border-radius: 11px;
+  padding: 14px 16px;
+  background: #19332f;
+  color: #75efcf;
+  border: 1px solid #2b5049;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 16px 0;
+}
+.balance b,
+.quote b {
+  margin-left: auto;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+.quote b {
+  font-size: 15px;
+}
+.credits .promoBox {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #474049;
+  border-radius: 12px;
+  background: #15171c;
+}
+.promoBox svg,
+.targetBox h3 svg,
+.credits summary,
+.privacy summary,
+.uploadCredits summary,
+.credits .link,
+.privacy a {
+  color: #ff915f;
+}
+.credits input {
+  flex: 1;
+}
+.credits form {
+  margin-top: 12px;
+}
+.credits progress {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  accent-color: #70e1c8;
+}
+.credits button {
+  flex-shrink: 0;
+}
+.privacy,
+.credits details,
+.uploadCredits {
+  font-size: 13px;
+  margin: 17px 0;
+}
+.privacy summary,
+.credits summary,
+.uploadCredits summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.privacy summary:after {
+  content: '+';
+  margin-left: auto;
+}
+.privacy[open] summary:after {
+  content: '−';
+}
+.privacy p,
+.credits p {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.uploadCredits .credits h2 {
+  display: none;
+}
+.dialogBody label.rights {
+  display: flex;
+  align-items: flex-start;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.55;
+  color: #cbd0d9;
+  margin-top: 12px;
+}
+.rights input {
+  width: 17px;
+  height: 17px;
+  margin: 1px;
+  flex-shrink: 0;
+}
+.dialogBody .targetBox {
+  margin: 14px 0;
+  padding: 14px 0;
+  border-block: 1px solid #373941;
+}
+.targetBox h3,
+.promoBox h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.targetFrame {
+  position: relative;
+  margin: 15px auto 10px;
+  cursor: crosshair;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #080a0c;
+  touch-action: manipulation;
+}
+.targetFrame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.targetFrame i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #6affd7;
+  border-radius: 6px;
+  box-shadow: 0 0 0 800px #090a105e;
+  pointer-events: none;
+}
+.targetFrame i:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #67f9ce;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #173933;
+  border-radius: 100%;
+}
+.rangeRow {
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #c7cbd4;
+}
+.rangeRow input[type='range'] {
+  margin: 8px 0;
+  flex: 1;
+  min-width: 40px;
+}
+.marks {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.marks span {
+  gap: 0;
+  border-radius: 6px;
+  background: #253d3b;
+  color: #81efda;
+  font-size: 12px;
+}
+.marks button {
+  padding: 7px;
+}
+.trackNotice,
+.champions {
+  font-size: 12px;
+  color: #bfc7d6;
+  line-height: 1.55;
+  background: #23262e;
+  border-radius: 9px;
+  padding: 11px 13px;
+  margin: 14px 0 0;
+}
+.trackNotice strong {
+  color: #7ee5d1;
+}
+.trackNotice .link {
+  color: #ffa375;
+  margin-top: 4px;
+}
+.champions {
+  background: #19312e;
+  color: #86e7cf;
+}
+@media (max-width: 390px) {
+  .account .upgrade {
+    font-size: 10px;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .dialogBody .balance {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .credits form {
+    flex-wrap: wrap;
+  }
+  .credits form input {
+    flex-basis: 100%;
+  }
+  .balance b {
+    font-size: 16px;
+  }
+}
+
+.creditLabel {
+  padding-right: 10px;
+  border-right: 1px solid #6c3926;
+}
+@media (max-width: 1120px) {
+  .creditLabel {
+    display: none;
+  }
+}
+.dialogBody .credits form input {
+  min-width: 0;
+}
+.credits .primary,
+.credits .secondary {
+  margin-top: 0;
+}

@@ -1,0 +1,36 @@
+{
+  "name": "trackiq-local",
+  "version": "1.0.0",
+  "description": "TrackIQ Local - Analisi video e audio offline per atletica leggera",
+  "main": "server.js",
+  "scripts": {
+    "test": "node test.mjs && node coach.test.mjs",
+    "build": "vite build",
+    "start": "node server.js",
+    "screens": "node screens.mjs",
+    "benchmark": "python3 benchmark.py",
+    "setup": "node setup.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "express": "^5.3.0",
+    "idb-keyval": "^6.3.0",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.91.0",
+    "multer": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.3"
+  }
+}
