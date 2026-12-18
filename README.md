@@ -2,9 +2,21 @@
 
 Edizione offline di TrackIQ per l’analisi video e audio di 23 discipline dell’atletica leggera. Include selezione dell’atleta, avatar 3D, fantasma, Coach, annotazioni, report PDF e confronto delle prove. L’analisi avviene sulla CPU del computer e consuma zero crediti AI. In questa edizione tutte le analisi sono gratuite.
 
+## Requisiti tecnici
+
+- **Sistema operativo:** Windows 10/11, macOS o Linux a 64 bit. Su Linux servono le librerie condivise richieste da OpenCV e MediaPipe.
+- **Processore:** CPU x86-64 o ARM64 compatibile con Python 3.12. La posa viene stimata sulla CPU, senza GPU dedicata.
+- **Memoria:** almeno 8 GB di RAM consigliati. L’elaborazione video, soprattutto ad alta risoluzione, può richiedere più memoria.
+- **Spazio:** circa 2 GB liberi per dipendenze, ambiente Python e modello, oltre allo spazio per i video. L’installazione effettiva varia in base al sistema.
+- **Software:** Node.js 24 con npm, Python 3.12, FFmpeg e FFprobe con supporto H.264/AAC, e curl. I comandi devono essere disponibili nel PATH.
+- **Browser:** versione recente di Chrome, Edge, Firefox o Safari. WebGL2 permette la visualizzazione 3D completa. Senza WebGL2 è disponibile una visualizzazione Canvas semplificata.
+- **Rete:** serve una connessione durante la prima installazione per scaricare i pacchetti e il modello da circa 9 MB. Dopo il setup, l’applicazione funziona in locale senza rete.
+
+Il server accetta una sola analisi alla volta e video fino a 30 secondi e 100 MB. Per una ripresa fluida usa preferibilmente un computer con CPU moderna e chiudi programmi pesanti durante l’analisi.
+
 ## Installazione
 
-Installa Node.js 24, Python 3.12, FFmpeg e FFprobe con H.264/AAC e curl. Assicurati che i comandi siano disponibili nel PATH. Il setup richiede Internet per scaricare dipendenze e modello.
+Installa i requisiti elencati sopra e assicurati che i comandi siano disponibili nel PATH. Il setup richiede Internet per scaricare dipendenze e modello.
 
 ```sh
 npm run setup
