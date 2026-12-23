@@ -258,7 +258,7 @@ function App() {
         <Dialog close={close}>
           <h2>TrackIQ Local</h2>
           <p>
-            Analisi video sul tuo computer. Tutti gli strumenti sono disponibili senza crediti AI.
+            Analisi video sul tuo dispositivo. Tutti gli strumenti sono disponibili senza crediti AI.
           </p>
           <Privacy />
         </Dialog>
@@ -388,4 +388,5 @@ function DemoList({ clip, load }) {
     </div>
   )
 }
+if (import.meta.env.MODE === "android") await Promise.all(demos.map(async demo => {demo.url = URL.createObjectURL(await (await fetch(demo.url)).blob())}))
 createRoot(document.getElementById('root')).render(<App />)

@@ -155,6 +155,13 @@ export function Upload({ done, close, available, reuse, previous }) {
       abort.current = new AbortController()
       const { signal } = abort.current
       setStage('Estrazione della posa 3D e del ritmo audio…')
+      if(import.meta.env.MODE==='android'){
+        const {mobileAnalysis}=await import('./mobile')
+        const result=await mobileAnalysis(file,event,level,anchors,signal,setStage)
+        signal.throwIfAborted()
+        done({...result,event,hash,anchors,level,blob:file,filename:file.name,url:URL.createObjectURL(file),id:crypto.randomUUID(),at:result.report.fixes[0]?.[0]??result.report.times[0]})
+        return
+      }
       const body = new FormData()
       body.set('video', file)
       body.set('level', level)
@@ -192,7 +199,7 @@ export function Upload({ done, close, available, reuse, previous }) {
       })
     } catch (e) {
       if (e.name !== 'AbortError')
-        warn('Analisi interrotta. Verifica che il server locale sia attivo e riprova.')
+        warn(import.meta.env.MODE==='android' ? 'Analisi interrotta. '+e.message : 'Analisi interrotta. Verifica che il server locale sia attivo e riprova.')
     } finally {
       wait(false)
     }
@@ -295,7 +302,7 @@ export function Upload({ done, close, available, reuse, previous }) {
                     />
                     <span>
                       Ho il diritto di caricare la clip e ho letto l’informativa. Video e audio
-                      vengono elaborati su questo computer.
+                      vengono elaborati su questo dispositivo.
                     </span>
                   </label>
                 </>

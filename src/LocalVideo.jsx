@@ -9,12 +9,11 @@ export function Privacy() {
         <ShieldCheck size={16} /> Privacy dei video
       </summary>
       <p>
-        Video, audio e misure vengono elaborati sul tuo computer. Il servizio locale ascolta solo su
-        questo dispositivo e usa il modello MediaPipe installato durante il setup.
+        Video, audio e misure vengono elaborati sul tuo dispositivo con il modello MediaPipe locale.
       </p>
       <p>
         Al termine dell’analisi, TrackIQ rimuove le copie temporanee. Se scegli Salva, video,
-        annotazioni e report restano nello storico del browser. Puoi rimuoverli con il cestino nello
+        annotazioni e report restano nello storico locale. Puoi rimuoverli con il cestino nello
         Storico.
       </p>
     </details>
@@ -52,8 +51,7 @@ export function Target({ file, anchors, update, duration, setDuration }) {
   if (failed)
     return (
       <p>
-        Anteprima non disponibile. Il motore locale verificherà la durata e cercherà l’atleta
-        automaticamente.
+        Anteprima non disponibile. Per la massima compatibilità usa MP4 H.264 con audio AAC.
       </p>
     )
   return (

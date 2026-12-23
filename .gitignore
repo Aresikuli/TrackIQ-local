@@ -7,3 +7,6 @@ __pycache__
 .private/
 *.sqlite*
 *.task
+android/build/
+*.jks
+*.apk

@@ -23,6 +23,7 @@ export function Costs({ clip }) {
   const example = clip.demo && samples[clip.id]
   const [ms, bytes] = example ? example[Number(convert)] : []
   const stats = example ? { ms, bytes, native: !convert } : clip.stats
+  if(stats?.mobile)return <p>Analisi locale · {(stats.ms/1000).toFixed(1)} s · 0 €</p>
   if (!stats) return null
   const { compute, egress, total } = estimate(stats)
   const count = Math.floor(Math.min(1e6, Math.max(0, +volume)))

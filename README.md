@@ -2,6 +2,8 @@
 
 Edizione offline di TrackIQ per l’analisi video e audio di 23 discipline dell’atletica leggera. Include selezione dell’atleta, avatar 3D, fantasma, Coach, annotazioni, report PDF e confronto delle prove. L’analisi avviene sulla CPU del computer e consuma zero crediti AI. In questa edizione tutte le analisi sono gratuite.
 
+[Scarica la versione Android e consulta la guida per il telefono](android/README.md)
+
 ## Requisiti tecnici
 
 - **Sistema operativo:** Windows 10/11, macOS o Linux a 64 bit. Su Linux servono le librerie condivise richieste da OpenCV e MediaPipe.

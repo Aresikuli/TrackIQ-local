@@ -67,5 +67,6 @@ export default function pdf(c) {
     heading('Marker')
     c.extras.forEach((m) => line(stamp(m.t) + '    ' + m.name))
   }
+  if(window.TrackIQAndroid) return window.TrackIQAndroid.savePdf(doc.output('datauristring').split(',')[1])
   doc.save('TrackIQ-' + c.event + '.pdf')
 }
