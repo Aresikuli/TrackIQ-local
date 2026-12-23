@@ -1,6 +1,6 @@
 # TrackIQ Local per Android
 
-Scarica [TrackIQ-local.apk](https://github.com/Aresikuli/TrackIQ-local/releases/download/android-v1.0.0/TrackIQ-local.apk) su Android 10 o successivo con Android System WebView aggiornato. Apri il file e conferma l’installazione. Se richiesto, autorizza il browser o il gestore file a installare questa app. Puoi revocare il permesso dopo l’installazione.
+Scarica [TrackIQ-local.apk](https://raw.githubusercontent.com/Aresikuli/TrackIQ-local/51ab76d7fdb4fe5e33cd04773b3cd54b4e47fc8f/TrackIQ-local.apk) su Android 10 o successivo con Android System WebView aggiornato. Apri il file e conferma l’installazione. Se richiesto, autorizza il browser o il gestore file a installare questa app. Puoi revocare il permesso dopo l’installazione.
 
 Apri **Nuova analisi**, scegli disciplina e livello e tocca **Trascina o seleziona un video**. Per la prima prova usa un MP4 H.264/AAC di pochi secondi. Tocca il busto dell’atleta e aggiungi altri punti nei passaggi affollati. Avvia l’analisi e tieni l’app in primo piano. Le demo sono incluse.
 
